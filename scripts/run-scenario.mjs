@@ -7,9 +7,10 @@ import { TRACE_TOLERANCES, firstDivergentTick, runScenario, telemetryCsv, timest
 import { runScenarioWithTelemetrySink } from '../src/experiments/runner.mjs';
 import { createTelemetryRecorder, telemetryCsvRows } from '../src/experiments/telemetry.mjs';
 
-async function streamTelemetry(source, directory) {
+async function streamTelemetry(source, directory, checkInterrupted) {
   // Match the collecting path: validation failure must not create output.
   validateScenario(source);
+  checkInterrupted();
   await mkdir(directory);
   const spool = await mkdtemp(join(tmpdir(), 'drivephysicslab-telemetry-'));
   const handles = [];
@@ -20,6 +21,7 @@ async function streamTelemetry(source, directory) {
   }
   let failed = false;
   try {
+    checkInterrupted();
     const telemetry = await output(join(directory, 'telemetry.json'));
     const vehicles = await output(join(directory, 'vehicles.csv'));
     const wheels = await output(join(directory, 'wheels.csv'));
@@ -31,17 +33,22 @@ async function streamTelemetry(source, directory) {
     await vehicles.writeFile(telemetryCsv(initial, 'vehicles'));
     await wheels.writeFile(telemetryCsv(initial, 'wheels'));
     let delimiter = '';
+    checkInterrupted();
     const result = await runScenarioWithTelemetrySink(source, async sample => {
+      checkInterrupted();
       await telemetry.writeFile(delimiter + sample.vehicles.map(row => JSON.stringify(row)).join(','));
       await wheelJson.writeFile(delimiter + sample.wheels.map(row => JSON.stringify(row)).join(','));
       await vehicles.writeFile(telemetryCsvRows(sample, 'vehicles'));
       await wheels.writeFile(telemetryCsvRows(sample, 'wheels'));
       delimiter = ',';
     });
+    checkInterrupted();
     await telemetry.writeFile('],"wheels":[');
     for await (const chunk of wheelJson.createReadStream({ start: 0, autoClose: false })) {
+      checkInterrupted();
       await telemetry.writeFile(chunk);
     }
+    checkInterrupted();
     await telemetry.writeFile(']}\n');
     return result;
   } catch (error) {
@@ -94,7 +101,30 @@ async function main() {
       streaming && (!values.out || values.convergence)) {
     throw new Error('Usage: node scripts/run-scenario.mjs <scenario.json> [--out <new-directory> [--stream-telemetry]] [--convergence | --compare <trace.json> [--numeric]]');
   }
-  const source = await readJson(positionals[0], 2 * 1024 ** 2);
+  if (!streaming) return run(values, positionals[0]);
+
+  // Let in-flight I/O finish. Throw from the sink at the next batch boundary
+  // so the runner frees the world before the CLI closes files and removes the spool.
+  let interruptedBy;
+  const onInterrupt = () => { interruptedBy ??= 'SIGINT'; };
+  const onTerminate = () => { interruptedBy ??= 'SIGTERM'; };
+  const checkInterrupted = () => {
+    if (interruptedBy) throw new Error(`Streaming telemetry interrupted by ${interruptedBy}.`);
+  };
+  process.on('SIGINT', onInterrupt);
+  process.on('SIGTERM', onTerminate);
+  try {
+    await run(values, positionals[0], checkInterrupted);
+  } finally {
+    process.off('SIGINT', onInterrupt);
+    process.off('SIGTERM', onTerminate);
+  }
+}
+
+async function run(values, path, checkInterrupted = () => {}) {
+  const streaming = values['stream-telemetry'];
+  const source = await readJson(path, 2 * 1024 ** 2);
+  checkInterrupted();
   if (values.convergence) {
     const report = await timestepConvergence(source);
     const text = JSON.stringify(report, null, 2) + '\n';
@@ -108,8 +138,9 @@ async function main() {
 
   const reference = values.compare ? await readJson(values.compare, 128 * 1024 ** 2) : null;
   if (values.compare && !Array.isArray(reference)) throw new TypeError('--compare requires a trace array.');
-  const result = streaming ? await streamTelemetry(source, values.out) :
+  const result = streaming ? await streamTelemetry(source, values.out, checkInterrupted) :
     await runScenario(source, { recordTelemetry: Boolean(values.out) });
+  checkInterrupted();
   const difference = reference && firstDivergentTick(reference, result.trace, values.numeric ? TRACE_TOLERANCES : {});
   if (values.out) {
     if (!streaming) await mkdir(values.out);
@@ -122,8 +153,12 @@ async function main() {
         'wheels.csv': telemetryCsv(result.telemetry, 'wheels'),
       } : {}),
     };
-    for (const [file, contents] of Object.entries(files)) await writeFile(join(values.out, file), contents, { flag: 'wx' });
+    for (const [file, contents] of Object.entries(files)) {
+      checkInterrupted();
+      await writeFile(join(values.out, file), contents, { flag: 'wx' });
+    }
   }
+  checkInterrupted();
   console.log(JSON.stringify({ ...result.manifest, ...(reference ? { firstDivergentTick: difference } : {}) }, null, 2));
   if (difference) process.exitCode = 1;
 }
