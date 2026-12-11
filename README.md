@@ -2,7 +2,9 @@
 
 DrivePhysicsLab is a browser playground for tuning four-wheel vehicle dynamics and reusing them in Three.js games. Drive the Mercedes-Benz 300 SL Gullwing, try your own GLB, and move a tested setup into another project as JSON.
 
-## Run the playground
+**[Drive the Mercedes 300 SL in the live demo](https://wikkiwk.github.io/DrivePhysicsLab/)**
+
+## Run locally
 
 From the repository root, start a static server with Python 3.
 
@@ -24,7 +26,7 @@ Choose a test station or the open asphalt pad. Adjust tyre grip, change road sur
 
 ## Use the physics in a Three.js game
 
-[Open the minimal Three.js example](http://127.0.0.1:8769/examples/three.html) and see its [source](examples/three.mjs). The [public module](index.mjs) exposes the dynamics, Rapier world helpers and GLB rigging functions.
+[Open the minimal Three.js example](https://wikkiwk.github.io/DrivePhysicsLab/examples/three.html) and see its [source](examples/three.mjs). The [public module](index.mjs) exposes the dynamics, Rapier world helpers and GLB rigging functions.
 
 - Call `initPhysics()` and create a world with `createWorld()`. Add colliders for the road or track.
 - Rig the car with `prepareLabVehicle()` for a named wheel profile, or `prepareMappedVehicle()` with four selected wheel nodes. Use metres, with +Y up and the nose pointing along −Z. Supply the wheels in front-left, front-right, rear-left, rear-right order.
