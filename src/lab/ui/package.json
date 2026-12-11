@@ -1,0 +1,23 @@
+{
+  "name": "taxi-lab-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild lab-ui.tsx --bundle --format=esm --jsx=automatic --minify --legal-comments=linked --outfile=../driving-lab-ui.js && tailwindcss -i theme.css -o ../driving-lab-ui.css --minify"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "1.5.0",
+    "@radix-ui/react-tabs": "1.2.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.85.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,32 @@
+@import "tailwindcss" source(none);
+@source "./lab-ui.tsx";
+@source "./components";
+
+@theme inline {
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --color-background: #fafafa;
+  --color-foreground: #242629;
+  --color-primary: #242629;
+  --color-primary-foreground: #fafafa;
+  --color-secondary: #eeeeef;
+  --color-secondary-foreground: #242629;
+  --color-muted: #ebebec;
+  --color-muted-foreground: #56585b;
+  --color-accent: #e5e5e6;
+  --color-accent-foreground: #242629;
+  --color-destructive: #b91c1c;
+  --color-border: #d3d3d5;
+  --color-input: #b8b8bb;
+  --color-ring: #68686d;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

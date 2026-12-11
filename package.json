@@ -1,0 +1,12 @@
+{
+  "name": "drive-physics-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/verify-lab-physics.mjs && node tests/verify-lab-airflow.mjs && node tests/verify-vehicle-interpolation.mjs",
+    "build:ui": "npm --prefix src/lab/ui run build"
+  }
+}
