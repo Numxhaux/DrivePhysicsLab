@@ -18,7 +18,12 @@ async function readJson(path, limit) {
       length += bytesRead;
     }
     if (length !== size) throw new Error(`${path} changed size while being read.`);
-    return JSON.parse(buffer.toString('utf8', 0, length));
+    const text = buffer.toString('utf8', 0, length);
+    try {
+      return JSON.parse(text);
+    } catch (cause) {
+      throw new SyntaxError(`Invalid JSON in "${path}": ${cause.message}`, { cause });
+    }
   } finally {
     await file.close();
   }

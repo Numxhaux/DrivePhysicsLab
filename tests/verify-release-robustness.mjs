@@ -61,27 +61,45 @@ test('oversized collider and wheel arch geometry are rejected before copy', () =
   assert.throws(() => createVehicleGeometry(geometry), /361 samples/);
 });
 
+function runRejectedScenarioCLI(...args) {
+  const result = spawnSync(process.execPath, ['scripts/run-scenario.mjs', ...args], { encoding: 'utf8', timeout: 10000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  return result.stderr;
+}
+
+for (const invalid of ['scenario', 'reference']) {
+  test(`scenario CLI names the malformed ${invalid} JSON file`, async (t) => {
+    const path = await mkdtemp(join(tmpdir(), 'drivephysicslab-json-'));
+    t.after(() => rm(path, { recursive: true, force: true }));
+    const source = join(path, 'scenario.json');
+    const reference = join(path, 'trace.json');
+    const file = invalid === 'scenario' ? source : reference;
+    await writeFile(source, JSON.stringify(fixture));
+    await writeFile(file, '{broken');
+    const args = invalid === 'scenario' ? [source] : [source, '--compare', reference];
+    const stderr = runRejectedScenarioCLI(...args).trim();
+    const prefix = `Invalid JSON in "${file}": `;
+    assert.ok(stderr.startsWith(prefix), stderr);
+    assert.ok(stderr.length > prefix.length, 'Parser diagnostic should still be visible');
+  });
+}
+
 test('scenario CLI rejects malformed, oversized and non-file inputs without starting a run', async () => {
   const path = await mkdtemp(join(tmpdir(), 'drivephysicslab-input-'));
   try {
     const source = join(path, 'scenario.json');
     await writeFile(source, '{invalid');
-    const run = (...args) => {
-      const result = spawnSync(process.execPath, ['scripts/run-scenario.mjs', ...args], { encoding: 'utf8', timeout: 10000 });
-      assert.ifError(result.error);
-      assert.equal(result.status, 1);
-      assert.equal(result.stdout, '');
-      return result.stderr;
-    };
-    assert.match(run(source), /JSON|property name/);
+    assert.match(runRejectedScenarioCLI(source), /JSON|property name/);
     await truncate(source, 2 * 1024 ** 2 + 1);
-    assert.match(run(source), /2097152 bytes/);
-    assert.match(run(path), /regular file|EISDIR|EPERM|EACCES/);
+    assert.match(runRejectedScenarioCLI(source), /2097152 bytes/);
+    assert.match(runRejectedScenarioCLI(path), /regular file|EISDIR|EPERM|EACCES/);
     const reference = join(path, 'trace.json');
     await writeFile(source, JSON.stringify(fixture));
     await writeFile(reference, '');
     await truncate(reference, 128 * 1024 ** 2 + 1);
-    assert.match(run(source, '--compare', reference), /134217728 bytes/);
+    assert.match(runRejectedScenarioCLI(source, '--compare', reference), /134217728 bytes/);
   } finally {
     await rm(path, { recursive: true, force: true });
   }
