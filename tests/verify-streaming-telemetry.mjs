@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { RAPIER } from '../core.mjs';
 import { runScenario } from '../experiments.mjs';
@@ -33,6 +34,62 @@ test('streamed CLI artifacts are byte-identical to collected output', async () =
     await rm(root, { recursive: true, force: true });
   }
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  test(`streaming removes its wheel spool after ${signal}`, { skip: process.platform === 'win32' }, async () => {
+    const root = await mkdtemp(join(tmpdir(), 'drivephysicslab-stream-signal-'));
+    let child, finished;
+    try {
+      const scenario = join(root, 'long.json');
+      const output = join(root, 'output');
+      await writeFile(scenario, JSON.stringify({ ...source, durationTicks: 6000 }));
+      child = spawn(process.execPath, [cli, scenario, '--out', output, '--stream-telemetry'], {
+        env: { ...process.env, TMPDIR: root, TEMP: root, TMP: root },
+        stdio: ['ignore', 'ignore', 'pipe'],
+      });
+      let stderr = '';
+      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+      finished = new Promise(resolve => {
+        child.once('error', error => resolve({ error }));
+        child.once('close', (code, terminationSignal) => resolve({ code, terminationSignal }));
+      });
+
+      // Wait for a real row, not just the directory or the open file.
+      const startDeadline = Date.now() + 15_000;
+      let spool;
+      while (Date.now() < startDeadline && child.exitCode === null && child.signalCode === null) {
+        const name = (await readdir(root)).find(entry => entry.startsWith('drivephysicslab-telemetry-'));
+        if (name) {
+          const wheelFile = join(root, name, 'wheels.json');
+          const info = await stat(wheelFile).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+          });
+          if (info?.size > 0) {
+            spool = name;
+            break;
+          }
+        }
+        await delay(10);
+      }
+      assert.ok(spool, `child did not write wheel rows: ${stderr}`);
+      assert.equal(child.kill(signal), true);
+      const deadline = new AbortController();
+      let exit;
+      try {
+        exit = await Promise.race([finished, delay(10_000, null, { signal: deadline.signal })]);
+      } finally {
+        deadline.abort();
+      }
+      assert.deepEqual(exit, { code: 1, terminationSignal: null }, stderr);
+      assert.match(stderr, new RegExp(`interrupted by ${signal}`));
+      assert.deepEqual((await readdir(root)).sort(), ['long.json', 'output']);
+    } finally {
+      if (child?.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      await finished;
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+}
 
 test('streaming requires an output directory and does not apply to convergence', () => {
   for (const args of [['--stream-telemetry'], ['--out', 'unused', '--stream-telemetry', '--convergence']]) {
