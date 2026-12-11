@@ -4,14 +4,14 @@ import { GLTFLoader } from '../../vendor/examples/jsm/loaders/GLTFLoader.js';
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(url => {
   if (/^(blob:|data:)/i.test(url)) return url;
-  throw new Error('Tekstura va geometriyani GLB ichiga joylang.');
+  throw new Error('Embed the textures and geometry in the GLB file.');
 });
 const loader = new GLTFLoader(manager);
 
 export async function readCarFile(file, identify = false) {
   const bytes = await file.arrayBuffer();
   if (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67) {
-    throw new Error('GLB formatidagi faylni tanlang.');
+    throw new Error('Select a GLB file.');
   }
   const { scene } = await loader.parseAsync(bytes, '');
   // Use traversal indices so unnamed nodes and duplicate labels remain selectable.

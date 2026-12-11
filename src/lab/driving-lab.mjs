@@ -25,9 +25,9 @@ const limits = openPad ? OPEN_PAD_LIMITS : LIMITS;
 const resetBoundary = openPad ? OPEN_PAD_LIMITS.right : 200;
 const trackSwitch = byId('track-switch');
 if (openPad) {
-  byId('track-title').textContent = 'Keng asfalt poligon';
+  byId('track-title').textContent = 'Open Asphalt Pad';
   trackSwitch.href = location.pathname;
-  trackSwitch.textContent = 'Asosiy poligonga qaytish';
+  trackSwitch.textContent = 'Back to the test track';
 }
 let updateTrackLighting;
 const loading = byId('loading');
@@ -81,57 +81,57 @@ const fixed = (digits, unit = '') => value => value.toFixed(digits) + unit;
 const degrees = fixed(0, '°');
 const meters = fixed(2, ' m');
 const tractionControls = [
-  ['targetSlip', 'Gazdagi sirpanish maqsadi', .02, .60, .01, percent, 'range',
-    'Foizni kamaytirsang, motor momenti ertaroq pasayadi. Yonlab sirpanishda TCS g‘ildirakning yo‘lga nisbatan yonlama tezligini ham hisobga oladi.'],
+  ['targetSlip', 'Target wheel slip under power', .02, .60, .01, percent, 'range',
+    'Lower values reduce engine torque sooner. During a slide, traction control also uses lateral wheel speed relative to the road.'],
 ];
 const displacementControls = [
-  ['engineLiters', 'Motor hajmi', 1, 6, .1, fixed(1, ' L')],
-  ['drive', 'Dvigatel kuchi', .55, 1.65, .05, percent],
+  ['engineLiters', 'Engine displacement', 1, 6, .1, fixed(1, ' L')],
+  ['drive', 'Engine output', .55, 1.65, .05, percent],
 ];
-const speedLimitControl = ['speedLimitKph', 'Tezlik chegarasi (km/soat)', 1, MAX_SPEED_LIMIT_KPH, 1, fixed(0), 'number'];
+const speedLimitControl = ['speedLimitKph', 'Speed limit (km/h)', 1, MAX_SPEED_LIMIT_KPH, 1, fixed(0), 'number'];
 const ratedEngineControls = [
-  ['peakTorqueNm', 'Maksimal aylanish momenti (N·m)', 1, 5000, 1, fixed(0), 'number'],
-  ['peakPowerPs', 'Maksimal quvvat (ot kuchi, PS)', 1, 3000, 1, fixed(0), 'number'],
+  ['peakTorqueNm', 'Peak torque (N·m)', 1, 5000, 1, fixed(0), 'number'],
+  ['peakPowerPs', 'Peak power (PS)', 1, 3000, 1, fixed(0), 'number'],
 ];
 const driftControls = [
-  ['rearPeakSlipDeg', 'Orqa shina eng katta yon kuchga yetadigan burchak (°)', 4, 20, 1, degrees, 'number'],
-  ['rearSlideGripPct', 'To‘liq sirpanishda qoladigan orqa yon ilashish (%)', 30, 100, 1, fixed(0), 'number'],
-  ['rearDiffLockPct', 'Gazda orqa differensial bloklanishi (%)', 0, 100, 1, fixed(0), 'number'],
+  ['rearPeakSlipDeg', 'Rear slip angle at peak grip (°)', 4, 20, 1, degrees, 'number'],
+  ['rearSlideGripPct', 'Rear lateral grip while sliding (%)', 30, 100, 1, fixed(0), 'number'],
+  ['rearDiffLockPct', 'Rear differential lock under power (%)', 0, 100, 1, fixed(0), 'number'],
 ];
-const steeringSpeedControl = ['steeringSpeedReduction', 'Tezlikda rul qisqarishi', 0, 2, .05,
-  value => value === LAB_VEHICLE_DEFAULTS.steeringSpeedReduction ? '100% · Avtomatik' : percent(value)];
+const steeringSpeedControl = ['steeringSpeedReduction', 'Speed-sensitive steering reduction', 0, 2, .05,
+  value => value === LAB_VEHICLE_DEFAULTS.steeringSpeedReduction ? '100% · Automatic' : percent(value)];
 const aeroControls = [
-  ['windSpeed', 'Shamol tezligi', 0, 30, .5, fixed(1, ' m/s')],
-  ['windBearing', 'Shamol yo‘nalishi', 0, 360, 5, degrees, 'range', 'Havo 0° da shimolga, 90° da sharqqa harakat qiladi.'],
-  ['dragCoefficient', 'Qarshilik koeffitsiyenti Cd', .1, 1.5, .001, fixed(3)],
-  ['frontLiftCoefficient', 'Old o‘q Cl', -1.5, 1, .001, fixed(3)],
-  ['rearLiftCoefficient', 'Orqa o‘q Cl', -2.5, 1, .001, fixed(3)],
+  ['windSpeed', 'Wind speed', 0, 30, .5, fixed(1, ' m/s')],
+  ['windBearing', 'Wind direction', 0, 360, 5, degrees, 'range', 'Wind blows toward the north at 0° and toward the east at 90°.'],
+  ['dragCoefficient', 'Drag coefficient Cd', .1, 1.5, .001, fixed(3)],
+  ['frontLiftCoefficient', 'Front axle lift coefficient Cl', -1.5, 1, .001, fixed(3)],
+  ['rearLiftCoefficient', 'Rear axle lift coefficient Cl', -2.5, 1, .001, fixed(3)],
 ];
 const physicsGroups = [
   ['aero-controls', aeroControls],
   ['stability-controls', [
-    ['rollAssist', 'Ag‘darilishga qarshi yordam', 0, 1, .05, percent],
+    ['rollAssist', 'Rollover assist', 0, 1, .05, percent],
   ]],
   ['mass-controls', [
-    ['mass', 'Mashina massasi (kg)', LAB_MASS_KG.min, LAB_MASS_KG.max, 1, fixed(0, ' kg'), 'text'],
-    ['frontWeight', 'Og‘irlik markazining bo‘ylama joylashuvi', .35, .65, .01, percent],
-    ['centerHeight', 'Og‘irlik markazi balandligi', .44, .82, .01, meters],
+    ['mass', 'Vehicle mass (kg)', LAB_MASS_KG.min, LAB_MASS_KG.max, 1, fixed(0, ' kg'), 'text'],
+    ['frontWeight', 'Front / rear weight distribution', .35, .65, .01, percent],
+    ['centerHeight', 'Center of mass height', .44, .82, .01, meters],
   ]],
   ['handling-controls', [
-    ['brake', 'Tormoz kuchi', .55, 1.55, .05, percent],
-    ['steering', 'Rul burchagi', .6, 1.35, .05, percent],
+    ['brake', 'Brake strength', .55, 1.55, .05, percent],
+    ['steering', 'Steering angle', .6, 1.35, .05, percent],
     steeringSpeedControl,
-    ['highSpeedSteering', 'Yuqori tezlikda rul burchagi', .5, 2, .05, percent, 'range',
-      `Ta’siri ${HIGH_SPEED_STEERING_KPH.start} km/soatdan boshlanadi, ${HIGH_SPEED_STEERING_KPH.full} km/soatdan to‘liq ishlaydi.`],
-    ['grip', 'Shina ilashish koeffitsiyenti (μ)', .45, 1.35, .01, fixed(2)],
+    ['highSpeedSteering', 'High-speed steering angle', .5, 2, .05, percent, 'range',
+      `Takes effect from ${HIGH_SPEED_STEERING_KPH.start} km/h and reaches full strength at ${HIGH_SPEED_STEERING_KPH.full} km/h.`],
+    ['grip', 'Tire grip coefficient (μ)', .45, 1.35, .01, fixed(2)],
   ]],
   ['suspension-controls', [
-    ['frontSpring', 'Old prujina', 28, 65, 1, fixed(0, ' N/mm')],
-    ['rearSpring', 'Orqa prujina', 25, 60, 1, fixed(0, ' N/mm')],
-    ['compression', 'Siqilishdagi qarshilik', 600, 4500, 100, fixed(0, ' N·s/m')],
-    ['rebound', 'Qaytishdagi qarshilik', 800, 5500, 100, fixed(0, ' N·s/m')],
-    ['frontAntiRoll', 'Old stabilizator', 0, 20, 1, fixed(0, ' N/mm')],
-    ['rearAntiRoll', 'Orqa stabilizator', 0, 20, 1, fixed(0, ' N/mm')],
+    ['frontSpring', 'Front spring rate', 28, 65, 1, fixed(0, ' N/mm')],
+    ['rearSpring', 'Rear spring rate', 25, 60, 1, fixed(0, ' N/mm')],
+    ['compression', 'Compression damping', 600, 4500, 100, fixed(0, ' N·s/m')],
+    ['rebound', 'Rebound damping', 800, 5500, 100, fixed(0, ' N·s/m')],
+    ['frontAntiRoll', 'Front anti-roll bar', 0, 20, 1, fixed(0, ' N/mm')],
+    ['rearAntiRoll', 'Rear anti-roll bar', 0, 20, 1, fixed(0, ' N/mm')],
   ]],
 ];
 
@@ -143,35 +143,35 @@ const defaultCameras = {
   side: { zoom: 1 },
 };
 
-const drawingZoom = ['zoom', 'Chizma masshtabi', .6, 1.5, .05, percent];
+const drawingZoom = ['zoom', 'Orthographic zoom', .6, 1.5, .05, percent];
 const cameraModes = {
   chase: {
-    name: 'Orqadan kuzatuv',
+    name: 'Chase camera',
     controls: [
-      ['distance', 'Masofa', 3.5, 13, .1, meters],
-      ['height', 'Balandlik', 1.25, 8, .05, meters],
-      ['yaw', 'Yon burchak', -55, 55, 1, degrees],
-      ['response', 'Kuzatuv tezligi', 1.5, 15, .5, fixed(1, ' / s')],
-      ['shake', 'Tebranish', 0, 1.5, .05, percent],
+      ['distance', 'Distance', 3.5, 13, .1, meters],
+      ['height', 'Height', 1.25, 8, .05, meters],
+      ['yaw', 'Yaw', -55, 55, 1, degrees],
+      ['response', 'Follow response', 1.5, 15, .5, fixed(1, ' / s')],
+      ['shake', 'Camera shake', 0, 1.5, .05, percent],
     ],
   },
   cabin: {
-    name: 'Haydovchi ko‘rinishi',
+    name: 'Cabin camera',
     controls: [
-      ['distance', 'O‘rindiq surilishi', -.2, .25, .01, meters],
-      ['height', 'O‘rindiq balandligi', -.17, .14, .01, meters],
-      ['yaw', 'Yon burchak', -65, 65, 1, degrees],
-      ['pitch', 'Qiyalik', -28, 12, 1, degrees],
-      ['response', 'Kuzatuv tezligi', 5, 35, 1, fixed(0, ' / s')],
-      ['shake', 'Tebranish', 0, 1.5, .05, percent],
+      ['distance', 'Seat fore/aft offset', -.2, .25, .01, meters],
+      ['height', 'Seat height', -.17, .14, .01, meters],
+      ['yaw', 'Yaw', -65, 65, 1, degrees],
+      ['pitch', 'Pitch', -28, 12, 1, degrees],
+      ['response', 'Follow response', 5, 35, 1, fixed(0, ' / s')],
+      ['shake', 'Camera shake', 0, 1.5, .05, percent],
     ],
   },
-  orbit: { name: 'Erkin ko‘rinish', controls: [] },
-  top: { name: 'Tepadan · ortografik', controls: [drawingZoom], orthographic: true },
-  side: { name: 'Yondan · ortografik', controls: [drawingZoom], orthographic: true },
+  orbit: { name: 'Orbit camera', controls: [] },
+  top: { name: 'Top · orthographic', controls: [drawingZoom], orthographic: true },
+  side: { name: 'Side · orthographic', controls: [drawingZoom], orthographic: true },
 };
 
-const lens = ['fov', 'Ko‘rish maydoni', 35, 105, 1, degrees];
+const lens = ['fov', 'Field of view', 35, 105, 1, degrees];
 function cameraControls(name) {
   const { orthographic, controls } = cameraModes[name];
   return orthographic ? controls : [lens, ...controls];
@@ -305,7 +305,7 @@ function loadSettings() {
     }
     if (Object.hasOwn(cameraModes, saved.mode)) mode = saved.mode;
   } catch {
-    issueStatus('Sozlamalarni yuklab bo‘lmadi.');
+    issueStatus('Could not load settings.');
   }
 }
 
@@ -319,9 +319,9 @@ function configuration() {
 function saveSettings() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(configuration()));
-    issueStatus('Sozlamalar saqlandi.');
+    issueStatus('Settings saved.');
   } catch {
-    issueStatus('Sozlamalarni saqlab bo‘lmadi.');
+    issueStatus('Could not save settings.');
   }
 }
 
@@ -364,13 +364,13 @@ function renderAxleShares(row, label, slider, onInput) {
     return field;
   }
 
-  const front = addField('Old o‘q (%)', false);
-  const rear = addField('Orqa o‘q (%)', true);
+  const front = addField('Front axle (%)', false);
+  const rear = addField('Rear axle (%)', true);
   function sync() {
     const frontPct = Math.round(slider.valueAsNumber * 100);
     front.value = frontPct;
     rear.value = 100 - frontPct;
-    slider.setAttribute('aria-valuetext', `Old o‘q ${front.value}%, orqa o‘q ${rear.value}%`);
+    slider.setAttribute('aria-valuetext', `Front axle ${front.value}%, rear axle ${rear.value}%`);
     slider.style.setProperty('--fill', (frontPct - minFront) / (maxFront - minFront) * 100 + '%');
   }
   slider.addEventListener('input', () => {
@@ -455,7 +455,7 @@ function renderControls(panel, definitions, values, onChange, idPrefix = panel.i
       reset.type = 'button';
       reset.dataset.slot = 'button';
       reset.className = buttonVariants({ variant: 'outline', size: 'sm', className: 'setting-reset' });
-      reset.textContent = 'Avtomatikka qaytarish';
+      reset.textContent = 'Reset to automatic';
       reset.addEventListener('click', () => {
         input.value = LAB_VEHICLE_DEFAULTS.steeringSpeedReduction;
         apply();
@@ -515,7 +515,7 @@ function selectMode(next, remember = true) {
   camera = cameraModes[mode].orthographic ? drawingCamera : perspectiveCamera;
   updateSkeleton();
   modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
-  byId('view-label').textContent = mode === 'chase' ? 'Perspektiva' : cameraModes[mode].name;
+  byId('view-label').textContent = mode === 'chase' ? 'Perspective' : cameraModes[mode].name;
   renderCameraPanel();
   if (controls && visual) {
     controls.enabled = mode === 'orbit';
@@ -547,10 +547,10 @@ function setPaused(next) {
   keys.clear();
   lastFrame = 0;
   runState.toggleAttribute('data-paused', paused);
-  runState.lastElementChild.textContent = paused ? 'Pauzada' : 'Simulyatsiya';
+  runState.lastElementChild.textContent = paused ? 'Paused' : 'Simulation running';
   byId('pause-icon').toggleAttribute('hidden', paused);
   byId('play-icon').toggleAttribute('hidden', !paused);
-  byId('pause-label').textContent = paused ? 'Davom etish' : 'Pauza';
+  byId('pause-label').textContent = paused ? 'Resume' : 'Pause';
   pauseButton.setAttribute('aria-pressed', String(paused));
 }
 
@@ -573,14 +573,14 @@ function bindModelImport() {
     fileInput.value = '';
     if (!file) return;
     vehicleSelect.disabled = importButton.disabled = true;
-    issueStatus('GLB o‘qilmoqda…');
+    issueStatus('Reading GLB…');
     try {
       const parsed = await readCarFile(file, true);
       try {
-        if (parsed.choices.length < 4) throw new Error('GLB ichida to‘rtta alohida g‘ildirak tuguni kerak.');
+        if (parsed.choices.length < 4) throw new Error('The GLB must contain four separate wheel nodes.');
         const guesses = models[parsed.id]?.wheels ?? suggestWheels(parsed);
         selectors.forEach((select, index) => {
-          select.replaceChildren(new Option('Tanlang…', ''));
+          select.replaceChildren(new Option('Select a wheel…', ''));
           for (const item of parsed.choices) select.add(new Option(item.name + ' (#' + item.index + ')', String(item.index)));
           select.value = guesses[index] >= 0 ? String(guesses[index]) : '';
         });
@@ -589,12 +589,12 @@ function bindModelImport() {
         disposeModelGraphics(parsed.scene);
       }
       keys.clear();
-      byId('import-description').textContent = pending.name + ' uchun har bir g‘ildirakning to‘liq tugunini tanlang.';
+      byId('import-description').textContent = 'Select the complete node for each wheel on ' + pending.name + '.';
       errorText.textContent = '';
       issueStatus('');
       dialog.showModal();
     } catch (error) {
-      issueStatus('GLB ochilmadi. ' + error.message);
+      issueStatus('Could not open GLB. ' + error.message);
       vehicleSelect.disabled = importButton.disabled = false;
     }
   });
@@ -609,7 +609,7 @@ function bindModelImport() {
     if (!pending || submit.disabled) return;
     const record = { ...pending, wheels: selectors.map(select => Number(select.value)) };
     submit.disabled = cancel.disabled = true;
-    errorText.textContent = 'Model tayyorlanmoqda…';
+    errorText.textContent = 'Preparing the vehicle…';
     try {
       await useVehicle(record.id, record);
       registerModel(record);
@@ -618,7 +618,7 @@ function bindModelImport() {
       try {
         await saveModel(record);
       } catch {
-        issueStatus('Model shu seansda ishlaydi. Brauzerga saqlash uchun joy yoki ruxsat yetishmadi.');
+        issueStatus('The model is available for this session. Browser storage is full or unavailable.');
       }
       dialog.close();
     } catch (error) {
@@ -639,8 +639,8 @@ function clearBrakeTrial() {
 function compareBraking() {
   if (!vehicle || brakeWorker) return;
   brakeTrial.disabled = true;
-  brakeDistances.value = 'To‘rtta qoplamada tormoz masofasi o‘lchanmoqda…';
-  const failure = 'Sinovni bajarib bo‘lmadi.';
+  brakeDistances.value = 'Measuring braking distance on four surfaces…';
+  const failure = 'Could not run the brake test.';
   try {
     const worker = new Worker(new URL('./lab-braking-worker.mjs', import.meta.url), { type: 'module' });
     brakeWorker = worker;
@@ -650,7 +650,7 @@ function compareBraking() {
       brakeDistances.value = message;
     };
     worker.onmessage = ({ data }) => finish(data.error ? failure : Object.entries(data.distances)
-      .map(([key, meters]) => LAB_ROADS[key].label + ' · ' + (meters === null ? 'O‘lchanmadi' : meters.toFixed(1) + ' m'))
+      .map(([key, meters]) => LAB_ROADS[key].label + ' · ' + (meters === null ? 'No result' : meters.toFixed(1) + ' m'))
       .join('\n'));
     worker.onerror = () => finish(failure);
     worker.postMessage({ geometry: vehicle.geometry, tuning: vehicle.tuning });
@@ -669,13 +669,13 @@ function bindEvents() {
     const next = vehicleSelect.value;
     if (next === vehicleId) return;
     vehicleSelect.disabled = importButton.disabled = true;
-    issueStatus(models[next].name + ' yuklanmoqda…');
+    issueStatus('Loading ' + models[next].name + '…');
     try {
       await useVehicle(next);
       saveSettings();
     } catch (error) {
       vehicleSelect.value = vehicleId;
-      issueStatus('Modelni yuklab bo‘lmadi.');
+      issueStatus('Could not load the vehicle.');
       console.error(error);
     } finally {
       vehicleSelect.disabled = importButton.disabled = false;
@@ -757,7 +757,7 @@ function bindEvents() {
       renderPhysicsPanel();
       saveSettings();
     } catch {
-      issueStatus('DrivePhysicsLab fizika JSON faylini tanlang.');
+      issueStatus('Select a tuning JSON file exported from DrivePhysicsLab.');
     }
   });
   byId('export-settings').addEventListener('click', () => {
@@ -872,12 +872,12 @@ async function useVehicle(id, profile = models[id]) {
   scene.add(visual.root, visual.skeleton.contacts);
   keys.clear();
 
-  aeroArea.textContent = 'GLB proyeksiyasi · old ' + dynamics.aero.frontArea.toFixed(2) + ' m² · yon ' + dynamics.aero.sideArea.toFixed(2) + ' m²';
+  aeroArea.textContent = 'GLB projected area · front ' + dynamics.aero.frontArea.toFixed(2) + ' m² · side ' + dynamics.aero.sideArea.toFixed(2) + ' m²';
   vehicleSelect.value = id;
   byId('vehicle-name').textContent = profile.name;
   byId('station-caption').firstChild.textContent = profile.name + ' ';
-  minimap.setAttribute('aria-label', 'Poligonda ' + profile.name + ' joylashuvi');
-  renderer.domElement.setAttribute('aria-label', profile.name + ' bilan uch o‘lchamli sinov poligoni');
+  minimap.setAttribute('aria-label', profile.name + ' position on the test track');
+  renderer.domElement.setAttribute('aria-label', '3D test track with ' + profile.name);
   respawn();
   updateSkeleton();
 }
@@ -1062,12 +1062,12 @@ function updateTelemetry() {
     probeRpm.textContent = indicator.rpm.textContent + ' RPM';
     if (showAirflow.checked) {
       const { speed, drag, frontLift, rearLift } = dynamics.aero;
-      airReadings.textContent = speed < .2 ? 'Havo tinch · gaz bering yoki shamolni sozlang.'
-        : 'Nisbiy havo ' + speed.toFixed(1) + ' m/s · Qarshilik ' + drag.toFixed(0) + ' N · Old / orqa ko‘tarish '
+      airReadings.textContent = speed < .2 ? 'Still air. Drive or adjust the wind settings to see the airflow.'
+        : 'Relative air speed ' + speed.toFixed(1) + ' m/s · Drag ' + drag.toFixed(0) + ' N · Front / rear lift '
           + frontLift.toFixed(0) + ' / ' + rearLift.toFixed(0) + ' N';
     }
     const height = visual.skeleton.centerHeight;
-    massHeight.textContent = 'Massa markazi  ' + (height == null ? '–' : height.toFixed(2) + ' m');
+    massHeight.textContent = 'Center of mass ' + (height == null ? '–' : height.toFixed(2) + ' m');
     diagnostics.updateGrip(dynamics.wheels[probeWheel.selectedIndex], vehicle.chassis.mass(),
       Math.abs(vehicle.world.gravity.y), probeWheel.selectedOptions[0].text);
   }
@@ -1153,7 +1153,7 @@ async function start() {
   try {
     for (const record of await savedModels()) registerModel(record);
   } catch (error) {
-    console.warn('Mahalliy GLB kutubxonasini ochib bo‘lmadi.', error);
+    console.warn('Could not open the local GLB library.', error);
   }
   loadSettings();
   renderPhysicsPanel();
@@ -1185,7 +1185,7 @@ async function start() {
   } catch (error) {
     if (!models[vehicleId]?.file) throw error;
     await useVehicle(DEFAULT_VEHICLE);
-    issueStatus('Saqlangan GLB ochilmadi. Boshqa modelni tanlang.');
+    issueStatus('Could not load the saved GLB. Select another vehicle.');
   }
   selectMode(mode, false);
   setPaused(false);
@@ -1220,7 +1220,7 @@ async function start() {
 start().catch(error => {
   console.error(error);
   loading.dataset.error = '';
-  loading.textContent = 'Poligonni yuklab bo‘lmadi.';
+  loading.textContent = 'Could not load the test track.';
   runState.dataset.error = '';
-  runState.lastElementChild.textContent = 'Yuklashda xato';
+  runState.lastElementChild.textContent = 'Loading failed';
 });

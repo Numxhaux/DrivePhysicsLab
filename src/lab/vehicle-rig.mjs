@@ -25,15 +25,15 @@ export function prepareLabVehicle(model, profile) {
   // Profiles list the four wheel nodes in front-left, front-right, rear-left,
   // rear-right order, with model axes in metres and the bonnet toward -Z.
   if (profile.wheels.length !== 4 || new Set(profile.wheels).size !== 4) {
-    throw new Error('Modelda to‘rtta alohida g‘ildirak bo‘lishi kerak.');
+    throw new Error('The model needs four separate wheels.');
   }
   const measuredWheels = [];
   const wheels = profile.wheels.map((name, index) => {
     const node = typeof name === 'string' ? model.getObjectByName(name) : name;
-    if (!node) throw new Error('G‘ildirak topilmadi: ' + name);
+    if (!node) throw new Error('Wheel not found: ' + name);
     const tire = new THREE.Box3().setFromObject(node, true);
     const tireSize = tire.getSize(new THREE.Vector3());
-    if (tireSize.x <= 0 || tireSize.y <= 0) throw new Error('G‘ildirak o‘lchami aniqlanmadi: ' + name);
+    if (tireSize.x <= 0 || tireSize.y <= 0) throw new Error('Could not measure wheel: ' + name);
     const pivot = new THREE.Group();
     pivot.position.copy(tire.getCenter(new THREE.Vector3()));
     const { x, y, z } = pivot.position;
@@ -53,7 +53,7 @@ export function prepareLabVehicle(model, profile) {
   const [frontLeft, frontRight, rearLeft, rearRight] = measuredWheels;
   const wheelbase = (rearLeft.z + rearRight.z - frontLeft.z - frontRight.z) / 2;
   if (wheelbase <= 0 || frontLeft.x >= frontRight.x || rearLeft.x >= rearRight.x) {
-    throw new Error('G‘ildiraklarning old/orqa yoki chap/o‘ng tartibi xato.');
+    throw new Error('Check the front/rear and left/right wheel assignments.');
   }
   const radius = measuredWheels.reduce((sum, wheel) => sum + wheel.radius, 0) / 4;
   const baseGeometry = profile.geometry ?? {
@@ -75,7 +75,7 @@ export function prepareLabVehicle(model, profile) {
   const cabinOffset = new THREE.Vector3();
   if (profile.steering) {
     const parts = profile.steering.nodes.map(name => model.getObjectByName(name));
-    if (parts.some(part => !part)) throw new Error('Modelning salon ruli topilmadi.');
+    if (parts.some(part => !part)) throw new Error('Could not find the steering wheel in the model.');
     const base = new THREE.Group();
     if (profile.steering.center) base.position.fromArray(profile.steering.center);
     else {
@@ -98,11 +98,11 @@ export function prepareLabVehicle(model, profile) {
 
 export function prepareMappedVehicle(scene, wheels, name = scene.name) {
   if (wheels.length !== 4 || wheels.some(node => !node) || new Set(wheels).size !== 4) {
-    throw new Error('Har bir burchak uchun alohida g‘ildirakni tanlang.');
+    throw new Error('Select a separate wheel for each corner.');
   }
   for (const wheel of wheels) {
     for (let parent = wheel.parent; parent; parent = parent.parent) {
-      if (wheels.includes(parent)) throw new Error('Tanlangan g‘ildiraklar bir-birining ichida joylashgan.');
+      if (wheels.includes(parent)) throw new Error('The selected wheel nodes are nested inside one another.');
     }
   }
   const [fl, fr, rl, rr] = wheels.map(node => new THREE.Box3().setFromObject(node, true).getCenter(new THREE.Vector3()));

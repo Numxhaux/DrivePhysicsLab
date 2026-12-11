@@ -12,7 +12,7 @@ From the repository root, start a static server with Python 3.
 python3 -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open [the playground](http://127.0.0.1:8769/) in a browser with WebGL 2. The prebuilt interface and its runtime dependencies are in the repository. The interface is in Uzbek.
+Open [the playground](http://127.0.0.1:8769/) in a browser with WebGL 2. The prebuilt interface and its runtime dependencies are in the repository.
 
 | Controls | Action |
 | --- | --- |

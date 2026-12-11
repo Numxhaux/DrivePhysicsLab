@@ -117,7 +117,7 @@ export class WheelDiagnostics {
     });
     if (!valid) {
       this.scale.textContent = '';
-      this.usage.textContent = wheel.contact ? 'Yuk yo‘q' : 'Kontakt yo‘q';
+      this.usage.textContent = wheel.contact ? 'No wheel load' : 'No ground contact';
       return;
     }
     // Equal kN on both axes cover equal distances. Keep the scale stable as wheel load changes.
@@ -128,6 +128,6 @@ export class WheelDiagnostics {
     this.dot.setAttribute('cx', fy * scale);
     this.dot.setAttribute('cy', -fx * scale);
     this.scale.textContent = '±' + fullScale / 1000 + ' kN';
-    this.usage.textContent = 'Ilashishdan foydalanish ' + Math.round(100 * Math.hypot(fx / capX, fy / capY)) + '%';
+    this.usage.textContent = 'Grip used ' + Math.round(100 * Math.hypot(fx / capX, fy / capY)) + '%';
   }
 }

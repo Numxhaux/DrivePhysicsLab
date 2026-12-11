@@ -1,10 +1,10 @@
 import { clamp } from '../shared/core.mjs';
 
 export const LAB_DAMPERS = Object.freeze({
-  linear: { label: 'Chiziqli', description: 'Qarshilik shtok tezligiga mutanosib.' },
-  digressive: { label: 'Digressiv gidravlik', description: 'Keskin zarbada klapan ochilib, qarshilik sekinroq ortadi.' },
-  frequency: { label: 'Chastotaga sezgir', description: 'Tez-tez takrorlanadigan tebranishlarda aylanma klapan osmani yumshatadi.' },
-  adaptive: { label: 'Adaptiv (AVS uslubi)', description: 'Har bir amortizator qarshiligini kuzovning shu burchagidagi harakatga qarab o‘zgartiradi.' },
+  linear: { label: 'Linear', description: 'Damping force is proportional to damper shaft speed.' },
+  digressive: { label: 'Digressive hydraulic', description: 'A valve opens during sharp impacts so damping force rises more gradually.' },
+  frequency: { label: 'Frequency-sensitive', description: 'A bypass valve reduces damping during rapid, repeated vibrations.' },
+  adaptive: { label: 'Adaptive (AVS-style)', description: 'Each damper adjusts to the motion of the body at its corner.' },
 });
 
 export class LabDamper {

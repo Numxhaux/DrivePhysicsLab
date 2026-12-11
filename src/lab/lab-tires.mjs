@@ -11,10 +11,10 @@ function road(label, B, C, peak, E) {
 }
 
 export const LAB_ROADS = Object.freeze({
-  dry: road('Quruq asfalt', 10, 1.9, 1, .97),
-  wet: road('Ho‘l asfalt', 12, 2.3, .82, 1),
-  snow: road('Qor', 5, 2, .30, 1),
-  ice: road('Muz', 4, 2, .10, 1),
+  dry: road('Dry asphalt', 10, 1.9, 1, .97),
+  wet: road('Wet asphalt', 12, 2.3, .82, 1),
+  snow: road('Snow', 5, 2, .30, 1),
+  ice: road('Ice', 4, 2, .10, 1),
 });
 
 function forceFraction(curve, absoluteSlip) {

@@ -2,19 +2,19 @@ import * as THREE from '../../vendor/build/three.module.js';
 import { RAPIER } from '../shared/physics.mjs';
 
 export const LIMITS = { left: -63, right: 63, near: 66, far: -103 };
-export const ROLLOVER_STATION = { name: 'Yon qiyalik', label: 'ROLL TEST', x: 49, y: 0, z: 20 };
+export const ROLLOVER_STATION = { name: 'Banked Slope', label: 'ROLL TEST', x: 49, y: 0, z: 20 };
 export const ROLLOVER_CURB = { width: .32, height: .44, depth: 14, x: ROLLOVER_STATION.x + 2.65, z: 1 };
 export const STATIONS = [
-  { name: 'To‘g‘ri yo‘l', label: 'STRAIGHT', x: -5, y: 0, z: 26 },
+  { name: 'Straight', label: 'STRAIGHT', x: -5, y: 0, z: 26 },
   { name: 'Slalom', label: 'SLALOM', x: 15, y: 0, z: 26 },
-  { name: 'Notekis yo‘l', label: 'BUMPS', x: 35, y: 0, z: 26 },
-  { name: 'Rampa', label: 'RAMP', x: -28, y: 0, z: 26 },
+  { name: 'Bumps', label: 'BUMPS', x: 35, y: 0, z: 26 },
+  { name: 'Ramp', label: 'RAMP', x: -28, y: 0, z: 26 },
   ROLLOVER_STATION,
 ];
 export const OPEN_PAD_LIMITS = { left: -600, right: 600, near: 600, far: -600 };
 export const OPEN_PAD_STATIONS = [
-  { name: 'Tezlanish starti', x: 0, y: 0, z: 120 },
-  { name: 'Maydon markazi', x: 0, y: 0, z: 0 },
+  { name: 'Acceleration Lane', x: 0, y: 0, z: 120 },
+  { name: 'Pad Center', x: 0, y: 0, z: 0 },
 ];
 
 export function rolloverBankGeometry() {
